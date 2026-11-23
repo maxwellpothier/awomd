@@ -29,6 +29,19 @@ export interface IssueMeta {
 /** Newest first. */
 export const issues: IssueMeta[] = [
   {
+    slug: "2026-11-29",
+    number: "009",
+    title: "Don't Look at Us, Look at Her",
+    date: "2026-11-29",
+    preview:
+      "Norah Jones is the default in our house, and it turns out Danger Mouse produced one of her albums. Little Broken Hearts, ESG's Come Away With ESG, and three November favorites.",
+    covers: [
+      "/covers/norah-jones-little-broken-hearts.jpg",
+      "/covers/hatchie-giving-the-world-away.jpg",
+      "/covers/esg-come-away-with-esg.jpg",
+    ],
+  },
+  {
     slug: "2026-11-15",
     number: "008",
     title: "Big Swings",
