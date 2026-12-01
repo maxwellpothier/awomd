@@ -29,6 +29,19 @@ export interface IssueMeta {
 /** Newest first. */
 export const issues: IssueMeta[] = [
   {
+    slug: "2026-11-29",
+    number: "010",
+    title: "Making It Wail Back",
+    date: "2026-11-29",
+    preview:
+      "Been really loving B.B. King's In London. It fell flat critically, and I think the electric blues with 70's English production sounds awesome. Plus a ton of random tracks.",
+    covers: [
+      "/covers/bb-king-in-london.jpg",
+      "/covers/slow-pulp-at-home.jpg",
+      "/covers/spanish-horses-hey-man.jpg",
+    ],
+  },
+  {
     slug: "2026-11-22",
     number: "009",
     title: "Don't Look at Us, Look at Her",
