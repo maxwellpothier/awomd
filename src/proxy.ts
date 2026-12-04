@@ -9,7 +9,8 @@ import { cleanRef, refCookie } from "@/content/site";
  * letter's own "Forwarded this?" link still came from the story.
  *
  * Runs only on requests that carry a `ref` (see `config`), so every other
- * page view skips it entirely.
+ * page view skips it entirely. `/.well-known` is excluded as well: Bluesky
+ * fetches that path for the handle DID, and this proxy must not touch it.
  */
 export function proxy(request: NextRequest) {
   const response = NextResponse.next();
@@ -29,7 +30,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!api|_next|brand|covers).*)",
+      source: "/((?!api|_next|brand|covers|\\.well-known).*)",
       has: [{ type: "query", key: "ref" }],
     },
   ],

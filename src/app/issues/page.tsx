@@ -1,10 +1,26 @@
 import type { Metadata } from "next";
 import { Inbox } from "@/components/site/Inbox";
-import { latestIssue } from "@/content/issues";
+import { issues, latestIssue } from "@/content/issues";
+
+const archiveDescription = `Browse all ${issues.length} issues of A Week on My Desk: album reviews and song recommendations from every Sunday.`;
 
 export const metadata: Metadata = {
-  title: "Inbox",
-  description: "Every issue of A Week on My Desk.",
+  title: "Archive",
+  description: archiveDescription,
+  alternates: {
+    canonical: "https://awomd.com/issues",
+  },
+  openGraph: {
+    title: "Archive · A Week on My Desk",
+    description: archiveDescription,
+    url: "https://awomd.com/issues",
+    siteName: "A Week on My Desk",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Archive · A Week on My Desk",
+    description: archiveDescription,
+  },
 };
 
 /**

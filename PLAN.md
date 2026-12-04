@@ -249,10 +249,14 @@ npm run send -- --issue 2026-09-27 --to list    # what the workflow runs
   land in Primary). It is a real send: claimed in `sends` first, so the
   Sunday send skips them and a bounce on it is matched. Preview it at
   `/issues/<slug>/email?welcome=1`.
-- **`source`** is `site` for the form, `site:<ref>` when the visitor first
-  arrived on a `?ref=` link (`awomd.com/?ref=randys`), or `hand-added`. The
-  proxy (`src/proxy.ts`) keeps the first ref in a cookie for 30 days, so a
-  signup a few pages later still counts.
+- **`source`** is the `?ref=` slug itself (`bsky`, `ig`, `reddit`, `rss`,
+  `randys`) when the visitor arrived on a ref link, `site` when they did not,
+  or `hand-added`. Decided 2026-12-04, replacing `site:<ref>`: nothing in the
+  table used the prefix, and the column should match the link. The proxy
+  (`src/proxy.ts`) keeps the first ref in a cookie for 30 days, so a signup a
+  few pages later still counts. The value is a lowercase slug, at most 40
+  characters; anything that sanitizes to nothing is `site`. A second signup
+  for an address already on the list does not change its source.
 - Tables: `subscribers` (email, status, tokens, timestamps), `sends`
   (subscriber, issue, sent_at, relay message id), `events` (subscriber, issue,
   type, link, timestamp — raw relay webhook events).
@@ -310,8 +314,8 @@ Decided 2026-10-28. An inbox has no discovery, so growth comes from outside
 it, and from people who already have an audience.
 
 **Stage 1 target: 150 confirmed readers by 2027-02-28**, 50 of them from
-Instagram (`site:ig` in `/admin`). Short of it, change the posts, not the
-newsletter. At 23 confirmed on 2026-10-28.
+Instagram (`ig` in `/admin`, from `awomd.com/?ref=ig`). Short of it, change
+the posts, not the newsletter. At 23 confirmed on 2026-10-28.
 
 - **Instagram, @aweekonmydesk**, kept a Creator account (Business accounts
   lose most of the music library). Bio links `awomd.com/?ref=ig`. Three posts
@@ -329,7 +333,7 @@ newsletter. At 23 confirmed on 2026-10-28.
 - **Readers' picks don't appear in the letter.** Replies feed Max's listening;
   Reader Submission (issue 004) was a one-off.
 - **Ask for forwards in the body**, in Max's voice, once, starting with issue
-  006 (2026-11-01). Forwarded signups land as `site:forward`. Keep it every
+  006 (2026-11-01). Forwarded signups land as `forward`. Keep it every
   fourth issue or so if it brings anyone in; drop it if not.
 - **Fan communities.** Each issue's lead record gets one post where its fans
   already are (its band's subreddit, a genre subreddit, a review on its Rate
@@ -371,6 +375,8 @@ newsletter. At 23 confirmed on 2026-10-28.
   Noindex, and left out of robots.txt so nothing advertises it.
 - `/feed.xml` (RSS), `/sitemap.xml`, `/robots.txt`; every page has a link
   preview image (`opengraph-image.tsx`, the site's and one per issue).
+- `/.well-known/atproto-did` (2026-12-04) is the plain-text DID that proves
+  the Bluesky handle @awomd.com. Nothing else is in that response.
 
 **Signup is its own page, not part of the inbox — decided 2026-09-21.** For
 about an hour the signup was a message pinned to the top of the inbox, open by

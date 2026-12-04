@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     // no-op here (citext + unique) rather than an error, and keeps the source
     // it first came in with.
     const inserted = await subscribers.upsert(
-      { email, source: ref ? `site:${ref}` : "site" },
+      { email, source: ref ?? "site" },
       { onConflict: "email", ignoreDuplicates: true },
     );
     if (inserted.error) throw inserted.error;

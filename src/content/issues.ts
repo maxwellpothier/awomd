@@ -19,6 +19,12 @@ export interface IssueMeta {
   /** Inbox preview line, and the meta description on the web. */
   preview: string;
   /**
+   * Featured artist and album for search and social metadata, e.g. "B.B. King,
+   * In London". Does not change the issue's visible title; appears only in the
+   * HTML <title> and meta tags to help the issue surface in search.
+   */
+  featuring?: string;
+  /**
    * Three of the issue's covers, fanned out behind its card on the homepage,
    * the first the most visible. Pick for colour: the card has little else.
    * Paths under /public.
@@ -35,6 +41,7 @@ export const issues: IssueMeta[] = [
     date: "2026-11-29",
     preview:
       "Been really loving B.B. King's In London. It fell flat critically, and I think the electric blues with 70's English production sounds awesome. Plus a ton of random tracks.",
+    featuring: "B.B. King, In London",
     covers: [
       "/covers/bb-king-in-london.jpg",
       "/covers/slow-pulp-at-home.jpg",
@@ -48,6 +55,7 @@ export const issues: IssueMeta[] = [
     date: "2026-11-22",
     preview:
       "Norah Jones is the default in our house, and it turns out Danger Mouse produced one of her albums. Little Broken Hearts, ESG's Come Away With ESG, and three November favorites.",
+    featuring: "Norah Jones, Little Broken Hearts",
     covers: [
       "/covers/norah-jones-little-broken-hearts.jpg",
       "/covers/hatchie-giving-the-world-away.jpg",
@@ -61,6 +69,7 @@ export const issues: IssueMeta[] = [
     date: "2026-11-15",
     preview:
       "Pitchfork dropped their 100 best indie rock albums, and now I have to hear them all. Cat Power's Moon Pix, and three tracks.",
+    featuring: "Cat Power, Moon Pix",
     covers: [
       "/covers/cat-power-moon-pix.jpg",
       "/covers/four-tet-live-at-alexandra-palace-2023.jpg",
@@ -74,6 +83,7 @@ export const issues: IssueMeta[] = [
     date: "2026-11-08",
     preview:
       "This week I wasn't expecting to fall in love with a Malian desert blues album. Ali Farka Touré's Savane, Squarepusher's Ultravisitor, and three tracks.",
+    featuring: "Ali Farka Touré, Savane",
     covers: [
       "/covers/ali-farka-toure-savane.jpg",
       "/covers/twisted-teens-stalks.jpg",
@@ -87,6 +97,7 @@ export const issues: IssueMeta[] = [
     date: "2026-11-01",
     preview:
       "Geese are a big reason I'm writing this newsletter. Their From The Basement set, Westside Cowboy's It Goes On, and four tracks.",
+    featuring: "Geese, From The Basement",
     covers: [
       "/covers/westside-cowboy-it-goes-on.jpg",
       "/covers/lucki-out-my-way.jpg",
@@ -100,6 +111,7 @@ export const issues: IssueMeta[] = [
     date: "2026-10-25",
     preview:
       "I never thought I'd be head over heels for a Christian rock album. Lift to Experience, Danger Mouse and Black Thought's Cheat Codes, and four tracks.",
+    featuring: "Lift to Experience, The Texas-Jerusalem Crossroads",
     covers: [
       "/covers/lift-to-experience-the-texas-jerusalem-crossroads.jpg",
       "/covers/shes-green-locket.jpg",
@@ -113,6 +125,7 @@ export const issues: IssueMeta[] = [
     date: "2026-10-18",
     preview:
       "I've got a weird parasocial relationship with Cameron Winter. His Carnegie Hall album, Earl Sweatshirt's Live Laugh Love, a grab bag, and a reader's pick from XTC.",
+    featuring: "Cameron Winter, Carnegie Hall",
     covers: [
       "/covers/xtc-complicated-game.jpg",
       "/covers/adult-dvd-do-as-i-please.jpg",
@@ -126,6 +139,7 @@ export const issues: IssueMeta[] = [
     date: "2026-10-11",
     preview:
       "I Love My Computer came out last year, and I can't stop going back to it. Ninajirachi, Saint Etienne's Foxbase Alpha, and the weekly grab bag.",
+    featuring: "Ninajirachi, I Love My Computer",
     covers: [
       "/covers/ear-ne-plus-ultra.jpg",
       "/covers/saint-etienne-foxbase-alpha.jpg",
@@ -139,6 +153,7 @@ export const issues: IssueMeta[] = [
     date: "2026-10-04",
     preview:
       "I started training muay thai a few weeks ago, and it sent me back to jazz. Thelonious Monk alone in San Francisco, Yo La Tengo at 20, and a few more songs.",
+    featuring: "Thelonious Monk, Thelonious Alone in San Francisco",
     covers: [
       "/covers/yo-la-tengo-i-am-not-afraid-of-you.jpg",
       "/covers/thelonious-monk-thelonious-alone-in-san-francisco.jpg",
@@ -152,6 +167,7 @@ export const issues: IssueMeta[] = [
     date: "2026-09-27",
     preview:
       "Two years ago I'd have told you Gen Z was in a music drought. Now it's most of what excites me. Lucy Bedroque, mary in the junkyard, and a few tracks.",
+    featuring: "Lucy Bedroque, mary in the junkyard",
     covers: [
       "/covers/the-avalanches-far-away.jpg",
       "/covers/lucy-bedroque-unmusique.jpg",
@@ -175,6 +191,42 @@ export function issueDateLabel(date: string): string {
     timeZone: "UTC",
   });
 }
+
+export const issueJsonLd = (meta: IssueMeta) => {
+  const pageTitle = meta.featuring
+    ? `${meta.title}: ${meta.featuring}`
+    : meta.title;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: pageTitle,
+    description: meta.preview,
+    datePublished: meta.date,
+    url: `https://awomd.com/issues/${meta.slug}`,
+    image: meta.covers?.[0]
+      ? `https://awomd.com${meta.covers[0]}`
+      : "https://awomd.com/brand/email-banner.png",
+    author: {
+      "@type": "Person",
+      name: "Max",
+      url: "https://awomd.com/about",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "A Week on My Desk",
+      url: "https://awomd.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://awomd.com/brand/logo.png",
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://awomd.com/issues/${meta.slug}`,
+    },
+  };
+};
 
 /** An MDX module compiled by @next/mdx accepts a components map as a prop. */
 type IssueModule = {
