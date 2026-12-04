@@ -27,17 +27,18 @@ export const signupEmailCookie = "awomd_signup_email";
  * The `?ref=` a visitor first arrived with (an Instagram story, a card at a
  * record store, a forwarded issue), kept for 30 days by `src/proxy.ts` so a
  * signup a few pages later still knows where they came from. Saved on the
- * subscriber as `source`.
+ * subscriber as `source`: the slug itself, or `site` when there was none.
  */
 export const refCookie = "awomd_ref";
 
-/** A ref as it is stored: lowercase letters, digits, dashes, at most 40. */
+/** A ref as it is stored: a short lowercase slug, at most 40 characters. */
 export function cleanRef(value: string | null | undefined): string | null {
   const ref = (value ?? "")
     .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
+    .slice(0, 40)
+    .replace(/-+$/g, "");
   return ref || null;
 }
 
