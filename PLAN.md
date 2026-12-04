@@ -375,6 +375,8 @@ the posts, not the newsletter. At 23 confirmed on 2026-10-28.
   Noindex, and left out of robots.txt so nothing advertises it.
 - `/feed.xml` (RSS), `/sitemap.xml`, `/robots.txt`; every page has a link
   preview image (`opengraph-image.tsx`, the site's and one per issue).
+- `/.well-known/atproto-did` (2026-12-04) is the plain-text DID that proves
+  the Bluesky handle @awomd.com. Nothing else is in that response.
 
 **Signup is its own page, not part of the inbox — decided 2026-09-21.** For
 about an hour the signup was a message pinned to the top of the inbox, open by
