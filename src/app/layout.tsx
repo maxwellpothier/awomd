@@ -1,30 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Header } from "@/components/site/Header";
+import { feedAlternate, JsonLd, siteJsonLd } from "@/content/seo";
 import { color } from "@/design/tokens";
 import "./globals.css";
 
 const siteName = "A Week on My Desk";
-const siteUrl = "https://awomd.com";
 const description =
   "More people should share the music that moves them, so here's mine, every Sunday evening.";
-
-const siteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: siteName,
-  url: siteUrl,
-  description,
-  author: {
-    "@type": "Person",
-    name: "Max",
-    url: `${siteUrl}/about`,
-  },
-  publisher: {
-    "@type": "Organization",
-    name: siteName,
-    url: siteUrl,
-  },
-};
 
 /**
  * Every page opens on navy (the masthead or the slim bar), so the browser's
@@ -43,9 +25,9 @@ export const metadata: Metadata = {
     template: `%s · ${siteName}`,
   },
   description,
-  alternates: {
-    types: { "application/rss+xml": [{ url: "/feed.xml", title: siteName }] },
-  },
+  // No canonical here: every page would inherit it. Pages set their own
+  // with alternatesFor() in src/content/seo.tsx.
+  alternates: { types: feedAlternate },
   openGraph: {
     type: "website",
     siteName,
@@ -71,10 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className="h-full antialiased"
     >
       <body className="flex min-h-full flex-col">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
-        />
+        <JsonLd data={siteJsonLd} />
         <div className="flex flex-1 flex-col bg-cream">
           <Header />
           <main className="flex-1">{children}</main>
