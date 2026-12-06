@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Inbox } from "@/components/site/Inbox";
 import { issues, latestIssue } from "@/content/issues";
+import { alternatesFor } from "@/content/seo";
 
 const archiveDescription = `Browse all ${issues.length} issues of A Week on My Desk: album reviews and song recommendations from every Sunday.`;
 
 export const metadata: Metadata = {
   title: "Archive",
   description: archiveDescription,
-  alternates: {
-    canonical: "https://awomd.com/issues",
-  },
+  alternates: alternatesFor("/issues"),
   openGraph: {
     title: "Archive · A Week on My Desk",
     description: archiveDescription,

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Inbox } from "@/components/site/Inbox";
-import { findIssue, issues, issueJsonLd } from "@/content/issues";
+import { findIssue, issues } from "@/content/issues";
+import { alternatesFor, issueJsonLd, JsonLd } from "@/content/seo";
 
 export function generateStaticParams() {
   return issues.map(({ slug }) => ({ slug }));
@@ -27,9 +28,7 @@ export async function generateMetadata({
   return {
     title: fullTitle,
     description: meta.preview,
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    alternates: alternatesFor(`/issues/${meta.slug}`),
     openGraph: {
       title: fullTitle,
       description: meta.preview,
@@ -57,10 +56,7 @@ export default async function IssuePage({
   if (!meta) notFound();
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(issueJsonLd(meta)) }}
-      />
+      <JsonLd data={issueJsonLd(meta)} />
       <Inbox open={meta} view="message" />
     </>
   );

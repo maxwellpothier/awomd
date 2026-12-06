@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Signup, type SignupState } from "@/components/site/Signup";
 import { issues } from "@/content/issues";
+import { alternatesFor } from "@/content/seo";
 import { signupEmailCookie } from "@/content/site";
+
+export const metadata: Metadata = {
+  alternates: alternatesFor("/"),
+};
 
 /**
  * Home is the signup form. This is the link that gets handed around.

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { alternatesFor } from "@/content/seo";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
     "I'm Max. Every Sunday I send one email about the music I've had on repeat.",
+  alternates: alternatesFor("/about"),
 };
 
 const textLink =
