@@ -192,42 +192,6 @@ export function issueDateLabel(date: string): string {
   });
 }
 
-export const issueJsonLd = (meta: IssueMeta) => {
-  const pageTitle = meta.featuring
-    ? `${meta.title}: ${meta.featuring}`
-    : meta.title;
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: pageTitle,
-    description: meta.preview,
-    datePublished: meta.date,
-    url: `https://awomd.com/issues/${meta.slug}`,
-    image: meta.covers?.[0]
-      ? `https://awomd.com${meta.covers[0]}`
-      : "https://awomd.com/brand/email-banner.png",
-    author: {
-      "@type": "Person",
-      name: "Max",
-      url: "https://awomd.com/about",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "A Week on My Desk",
-      url: "https://awomd.com",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://awomd.com/brand/logo.png",
-      },
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `https://awomd.com/issues/${meta.slug}`,
-    },
-  };
-};
-
 /** An MDX module compiled by @next/mdx accepts a components map as a prop. */
 type IssueModule = {
   default: ComponentType<{ components?: MDXComponents }>;
