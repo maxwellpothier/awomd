@@ -5,8 +5,9 @@ import { color } from "@/design/tokens";
 import "./globals.css";
 
 const siteName = "A Week on My Desk";
+const homeTitle = `${siteName}: a weekly music newsletter`;
 const description =
-  "More people should share the music that moves them, so here's mine, every Sunday evening.";
+  "A weekly music newsletter with album and song recommendations. Every Sunday evening, the records I had on repeat and why they're worth a listen.";
 
 /**
  * Every page opens on navy (the masthead or the slim bar), so the browser's
@@ -21,7 +22,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://awomd.com"),
   title: {
-    default: siteName,
+    default: homeTitle,
     template: `%s · ${siteName}`,
   },
   description,
@@ -31,13 +32,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName,
-    title: siteName,
+    title: homeTitle,
     description,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: siteName,
+    title: homeTitle,
     description,
   },
 };

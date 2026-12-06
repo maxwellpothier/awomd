@@ -93,9 +93,9 @@ function Form() {
       <Headline>Music worth passing along</Headline>
       <Lede>
         More people should share the music that moves them, so here&rsquo;s
-        mine. Every Sunday evening I send out the albums and songs that stayed
-        on my desk all week. Some of it will be strange, but that&rsquo;s the
-        point.
+        mine, as a weekly music newsletter. Every Sunday evening I send out the
+        albums and songs that stayed on my desk all week, new records and old
+        ones. Some of it will be strange, but that&rsquo;s the point.
       </Lede>
 
       <SignupForm />
