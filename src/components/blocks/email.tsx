@@ -1,5 +1,6 @@
 import {
   Column,
+  Heading,
   Hr,
   Img,
   Link,
@@ -104,7 +105,9 @@ export function createEmailComponents(at: {
   function Section({ title, children }: SectionProps) {
     return (
       <EmailSection style={{ marginTop: "40px" }}>
-        <Text
+        {/* A real h2, so search engines read the section name as a heading. */}
+        <Heading
+          as="h2"
           style={{
             margin: "0",
             fontFamily: font.display,
@@ -115,7 +118,7 @@ export function createEmailComponents(at: {
           }}
         >
           {title}
-        </Text>
+        </Heading>
         <div
           style={{
             width: "44px",
@@ -180,7 +183,9 @@ export function createEmailComponents(at: {
                 .join(" · ")}
             </Text>
           ) : null}
-          <Text
+          {/* The album's name as an h3, under the section's h2. */}
+          <Heading
+            as="h3"
             style={{
               margin: "4px 0 0",
               fontFamily: font.display,
@@ -191,7 +196,7 @@ export function createEmailComponents(at: {
             }}
           >
             {title}
-          </Text>
+          </Heading>
           <Text
             style={{
               margin: "2px 0 0",
