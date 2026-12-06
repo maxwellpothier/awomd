@@ -35,6 +35,19 @@ export interface IssueMeta {
 /** Newest first. */
 export const issues: IssueMeta[] = [
   {
+    slug: "2026-12-06",
+    number: "011",
+    title: "The Seinfeld of Singer-Songwriter",
+    date: "2026-12-06",
+    preview:
+      "Jana Horn's self-titled is an album about nothing, and it's so good. Plus how a flooded studio led to Ghostface's Supreme Clientele, and three random gems.",
+    covers: [
+      "/covers/ghostface-killah-supreme-clientele.jpg",
+      "/covers/jana-horn-jana-horn.jpg",
+      "/covers/nilufer-yanya-just-a-western-boy-harsher-remix.jpg",
+    ],
+  },
+  {
     slug: "2026-11-29",
     number: "010",
     title: "Making It Wail Back",
