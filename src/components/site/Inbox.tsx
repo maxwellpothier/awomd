@@ -36,7 +36,8 @@ export function Inbox({
         } flex-col border-cream-deep bg-cream lg:w-[340px] lg:flex-none lg:overflow-y-auto lg:border-r xl:w-[380px]`}
       >
         <div className="flex items-baseline justify-between px-5 pb-4 pt-6">
-          <h1 className="text-[22px] font-semibold leading-none">Inbox</h1>
+          {/* Not an h1: the open issue's subject is the page's one h1. */}
+          <h2 className="text-[22px] font-semibold leading-none">Inbox</h2>
           {count > 0 ? (
             <span className="text-sm text-ink-muted">
               {count} {count === 1 ? "issue" : "issues"}
