@@ -25,9 +25,11 @@ export const signupEmailCookie = "awomd_signup_email";
 
 /**
  * The `?ref=` a visitor first arrived with (an Instagram story, a card at a
- * record store, a forwarded issue), kept for 30 days by `src/proxy.ts` so a
- * signup a few pages later still knows where they came from. Saved on the
- * subscriber as `source`: the slug itself, or `site` when there was none.
+ * record store, a link in the issue email, a forwarded issue), kept for 30
+ * days by `src/proxy.ts` so a signup a few pages later still knows where they
+ * came from. Saved on the subscriber as `source`: the slug itself, or `site`
+ * when there was none. The first ref wins, and a later signup for an address
+ * already on the list does not replace it.
  */
 export const refCookie = "awomd_ref";
 
