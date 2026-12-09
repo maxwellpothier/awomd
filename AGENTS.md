@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Personal weekly music newsletter: Next.js site + email, sent Sundays at 4pm.
 
-Read `PLAN.md` before proposing architecture. It holds every decision made so far and the build order. Update it when a decision changes. `docs/decisions/` is the short record of individual calls; `docs/email-safe-fonts.md` is the font-fallback reference.
+Read `PLAN.md` before proposing architecture. It holds every decision made so far and the build order. Update it when a decision changes. `docs/decisions/` is the short record of individual calls; `docs/email-safe-fonts.md` is the font-fallback reference. `docs/SEO.md` is the search state: goal, what shipped, and open items. Read it before touching metadata, page copy, headings, or the sitemap.
 
 Package manager is npm. Scripts run as `npm run <script>`.
 
