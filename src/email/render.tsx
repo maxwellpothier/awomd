@@ -3,6 +3,7 @@ import { createEmailComponents } from "@/components/blocks/email";
 import { IssueEmail, WelcomeNote } from "@/components/email/IssueEmail";
 import { site } from "@/content/site";
 import { findIssue, issueDateLabel, loadIssue } from "@/content/issues";
+import { withEmailRef } from "@/email/ref";
 
 export interface RenderIssueOptions {
   slug: string;
@@ -45,7 +46,11 @@ export async function renderIssueEmail({
 
   const { default: Issue } = await loadIssue(slug);
   const origin = baseUrl.replace(/\/$/, "");
-  const components = createEmailComponents({ issue: slug, baseUrl: origin });
+  const components = createEmailComponents({
+    issue: slug,
+    baseUrl: origin,
+    emailLinks: true,
+  });
 
   const document = (
     <IssueEmail
@@ -57,8 +62,8 @@ export async function renderIssueEmail({
       }
       baseUrl={origin}
       unsubscribeUrl={unsubscribeUrl}
-      shareUrl={`${origin}/issues/${meta.slug}/share`}
-      subscribeUrl={`${origin}/?ref=forward`}
+      shareUrl={withEmailRef(`${origin}/issues/${meta.slug}/share`, origin)}
+      subscribeUrl={withEmailRef(`${origin}/?ref=forward`, origin)}
       note={welcome ? <WelcomeNote /> : undefined}
     >
       <Issue components={components} />

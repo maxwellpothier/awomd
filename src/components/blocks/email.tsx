@@ -24,13 +24,15 @@ import {
   type SectionProps,
   type TrackProps,
 } from "@/content/blocks";
+import { withEmailRef } from "@/email/ref";
 
 /**
  * The renderers for every block.
  *
  * There is no web counterpart: the site renders these inline (see
- * `site/Letter.tsx`), so what the page shows is what the inbox gets. Three
- * rules hold throughout:
+ * `site/Letter.tsx`). The reading pane and the inbox share this tree.
+ * `emailLinks` is the one difference, and it only adds `?ref=email` to the
+ * message that gets sent. Three rules hold throughout:
  * every style is inline (Outlook ignores custom properties, Gmail strips
  * stylesheets), every layout is a table (no flexbox), and every image is an
  * absolute URL with explicit dimensions.
@@ -60,9 +62,17 @@ export function createEmailComponents(at: {
   issue: string;
   /** Absolute origin for images — email cannot resolve relative paths. */
   baseUrl: string;
+  /**
+   * Set only for the message that gets sent. The reading pane leaves it
+   * off, so the site's own links stay free of `?ref=email`.
+   */
+  emailLinks?: boolean;
 }): MDXComponents {
+  const attribute = (href: string) =>
+    at.emailLinks ? withEmailRef(href, at.baseUrl || undefined) : href;
+
   const stamp = (href: string, block: string) =>
-    at.issue ? listenUrl(href, { issue: at.issue, block }) : href;
+    attribute(at.issue ? listenUrl(href, { issue: at.issue, block }) : href);
 
   const absolute = (src: string) =>
     /^https?:\/\//.test(src) ? src : `${at.baseUrl.replace(/\/$/, "")}${src}`;
@@ -381,6 +391,7 @@ export function createEmailComponents(at: {
   }
 
   function Image({ src, alt, width, height, href, linkLabel }: ImageProps) {
+    const target = href ? attribute(href) : undefined;
     const picture = (
       <Img
         src={absolute(src)}
@@ -399,11 +410,11 @@ export function createEmailComponents(at: {
     );
     return (
       <EmailSection style={{ margin: "24px 0" }}>
-        {href ? <Link href={href}>{picture}</Link> : picture}
-        {href && linkLabel ? (
+        {target ? <Link href={target}>{picture}</Link> : picture}
+        {target && linkLabel ? (
           <Text style={{ margin: "6px 0 0", lineHeight: label.lineHeight }}>
             <Link
-              href={href}
+              href={target}
               style={{
                 ...label,
                 color: color.orange,
@@ -511,8 +522,12 @@ export function createEmailComponents(at: {
     Divider,
 
     p: (props) => <Text style={prose} {...props} />,
-    a: (props) => (
-      <Link style={{ color: color.link, textDecoration: "underline" }} {...props} />
+    a: ({ href, ...props }) => (
+      <Link
+        style={{ color: color.link, textDecoration: "underline" }}
+        {...props}
+        href={typeof href === "string" ? attribute(href) : href}
+      />
     ),
     strong: (props) => <strong style={{ fontWeight: 600 }} {...props} />,
     ul: (props) => (

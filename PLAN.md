@@ -271,6 +271,9 @@ issue into redirects and open tracking added a pixel, and no personal email has
 either. Unproven, so it is being tested against fresh Gmail seed accounts.
 Replies are the signal now. The setting is on the domain in Resend
 (Configuration); the notes below describe what is there to turn back on.
+Links in the letter that point back at this site carry `?ref=email` instead
+(see Spreading the word). That is a query param on the destination, not a
+tracking redirect, and Resend's open and click tracking stay off.
 The subject lost its `· Issue 002` the same day, for the same reason: it is
 the issue's title alone.
 
@@ -303,7 +306,14 @@ new, make sure every way it travels turns into a signup.
 - **The confirmed page** asks "Know someone who'd like it too?" with a share
   button (`?ref=share`).
 - **Attribution.** Every outside link carries a `?ref` (`ig`, `randys`,
-  `story`, `forward`, `rss`…), which lands in `source`.
+  `story`, `forward`, `rss`…), which lands in `source`. Links in an issue
+  email that point back at this site carry `?ref=email` (2026-12-07), so a
+  signup that started from the letter shows up without relay click tracking.
+  The footer's "Forwarded this?" link keeps `?ref=forward`: that slug is the
+  friend, and the row stores one source. A friend who opens some other link
+  in the letter first is counted as `email`, because the first ref wins.
+  Unsubscribe and confirm links are unchanged. The reading pane does not get
+  the param; only the sent HTML does.
 - The images can't use the letter's installed fonts, so they draw in Roboto
   Condensed ExtraBold (what Android shows for the headline stack) and Gelasio
   (drawn to Georgia's metrics); see `assets/fonts/`.
