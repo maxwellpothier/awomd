@@ -365,6 +365,9 @@ the posts, not the newsletter. At 23 confirmed on 2026-10-28.
 - `/issues/[slug]/story/[block]` — the story images themselves, made at build
   time. `issue` for the whole issue, or a record's block id.
 - `/about`
+- `/crate/privacy`, `/crate/support` — pages for Crate, Max's iPhone app
+  (added 2026-12-12): its App Store listing and its Settings link here.
+  Not part of the newsletter, so kept out of the sitemap and marked noindex.
 - `/subscribe/confirm`, `/unsubscribe` — token endpoints, with step 8.
 - `/dev/components` — gallery, dev only.
 - `/admin` — Max's view of the list: the count, who joined and left lately,
