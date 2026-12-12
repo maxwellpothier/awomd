@@ -24,7 +24,7 @@ Package manager is npm. Scripts run as `npm run <script>`.
 - `src/app/` is the App Router: `/` (signup), `/issues`, `/issues/[slug]`, `/issues/[slug]/email`, `/issues/[slug]/share`, `/issues/[slug]/story/[block]`, `/issues/[slug]/post`, `/about`, `/admin`, `/dev/components` (development only), `/subscribe/confirm`, `/unsubscribe`, `/api/subscribe`, `/api/unsubscribe`, `/api/webhooks/relay`, `/feed.xml`, `/sitemap.xml`, `/robots.txt`.
 - `src/email/` renders confirm and welcome mail and talks to the relay (`relay.ts`). `src/db/supabase.ts` is the service-role client (`server-only`). `src/images/` builds story and link-preview images.
 - `src/design/tokens.ts` holds colour and type as literal strings. `src/app/globals.css` restates them for Tailwind. `src/design/tear.ts` is the torn-paper shape.
-- `public/covers/` and `public/brand/` are served assets. `assets/` holds logo and font source files.
+- `public/covers/` and `public/brand/` are served assets. `public/crate/review/` holds the sample album (CC0, see its `LICENSE.txt`) that App Review downloads to try Crate, the iPhone app. `assets/` holds logo and font source files.
 - `supabase/migrations/` is the schema: `subscribers`, `sends`, `events`. Nothing else belongs in the database.
 - `scripts/` is send, new-issue detection, the token check, and the tear-image generators. `.github/workflows/send-issue.yml` sends a newly registered issue on push to `main`.
 

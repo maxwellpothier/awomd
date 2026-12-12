@@ -1,0 +1,23 @@
+Open Goldberg Variations (excerpt)
+J. S. Bach, Goldberg Variations, BWV 988: Aria and Variations 1 to 5
+Kimiko Ishizaka, piano. Recorded 2012.
+
+THE RECORDING
+These six tracks are from The Open Goldberg Variations, a recording that
+Kimiko Ishizaka and MuseScore made for the public domain. It is dedicated
+to the public domain under Creative Commons CC0 1.0 Universal.
+
+  Project:  https://www.opengoldbergvariations.org/
+  Source:   https://archive.org/details/OpenGoldbergVariations
+            (licence: https://creativecommons.org/publicdomain/zero/1.0/)
+
+The MP3 files are the ones published at the source above. Only their tags
+were rewritten (album, track numbers, composer), and the excerpt is the
+first six tracks of the thirty-two.
+
+THE COVER
+cover.jpg is an original design made for this sample. It is not the
+project's own cover art. It is released under CC0 1.0 Universal as well:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+This folder is a sample album for trying Crate, a music player for iPhone.
