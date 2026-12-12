@@ -26,7 +26,7 @@ export default function ComponentsGallery() {
     issue: "gallery",
     baseUrl: "",
   }) as Record<string, Block>;
-  const { Section, Album, Media, Track, PullQuote, Aside, Image, Divider } = map;
+  const { Section, Album, Media, Track, Ranked, Mention, PullQuote, Aside, Image, Divider } = map;
   const { p: P, a: A, strong: Strong, ul: Ul, blockquote: Quote } = map;
   const Wrapper = map.wrapper;
 
@@ -110,6 +110,50 @@ export default function ComponentsGallery() {
           >
             <P>The sparse path has to look deliberate too.</P>
           </Track>
+        </Specimen>
+
+        <Specimen label="Mention (honorable mention, with most played)">
+          <Mention
+            artist="Placeholder Artist"
+            title="An Unranked Record"
+            cover="/covers/placeholder-01.png"
+            href="https://example.com/album"
+            pills={["post punk", "art rock"]}
+            song="The Song Played Most"
+            songHref="https://example.com/track"
+          />
+        </Specimen>
+
+        <Specimen label="Ranked, compact (rank 11 and up)">
+          <Ranked
+            rank={17}
+            artist="Placeholder Artist"
+            title="A Mid-List Record"
+            cover="/covers/placeholder-02.png"
+            href="https://example.com/album"
+            pills={["rage"]}
+            song="Its Best Song"
+            songHref="https://example.com/track"
+          >
+            <P>One sentence about it.</P>
+          </Ranked>
+        </Specimen>
+
+        <Specimen label="Ranked, large (top 10), most played of the year">
+          <Ranked
+            rank={1}
+            artist="Placeholder Artist"
+            title="The Top Record"
+            cover="/covers/placeholder-01.png"
+            href="https://example.com/album"
+            pills={["indie folk"]}
+            song="The Year's Song"
+            songHref="https://example.com/track"
+            songNote="or the other one"
+            topOfYear
+          >
+            <P>The top of the list gets room to talk.</P>
+          </Ranked>
         </Specimen>
 
         <Specimen label="PullQuote">

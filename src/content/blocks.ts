@@ -78,6 +78,62 @@ export interface TrackProps {
   children?: ReactNode;
 }
 
+/**
+ * The one song from a record that got played the most, shown under the
+ * record's name in a list. A year-end list's signature line.
+ */
+export interface MostPlayedProps {
+  /** The song's title, as the reader should see it. */
+  song?: string;
+  /** Where the song links. Stamped like any listen link. */
+  songHref?: string;
+  /** A short aside after the title, e.g. "or Shopping… arg". */
+  songNote?: string;
+  /**
+   * The most played song of the whole year, not just of this record.
+   * Changes the line's label; give it to one entry per list.
+   */
+  topOfYear?: boolean;
+}
+
+/**
+ * One record in a ranked list: `<Ranked rank={10} ...>`. Ranks 1 to 10 are
+ * drawn large, the rest compact. The children are the writing about it.
+ */
+export interface RankedProps extends MostPlayedProps {
+  /**
+   * The place on the list. A string draws as given, for an entry that sits
+   * outside the count, like "(23)".
+   */
+  rank: number | string;
+  artist: string;
+  title: string;
+  cover?: string;
+  href?: string;
+  pills?: Pills;
+  /** Draw the entry large, as the top of the list is. Defaults to rank ≤ 10. */
+  large?: boolean;
+  /**
+   * A drawn numeral in place of the typeset rank, on a large entry: a path
+   * from `npm run numerals`, e.g. "/brand/numerals/7.png". The rank stays
+   * the image's alt text.
+   */
+  numeral?: string;
+  children?: ReactNode;
+}
+
+/**
+ * A record that made the list unranked: an honorable mention. Compact, with
+ * no writing beneath it.
+ */
+export interface MentionProps extends MostPlayedProps {
+  artist: string;
+  title: string;
+  cover?: string;
+  href?: string;
+  pills?: Pills;
+}
+
 export interface SectionProps {
   title: string;
   children?: ReactNode;

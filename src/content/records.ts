@@ -3,7 +3,9 @@ import { Children, isValidElement, type ReactNode } from "react";
 import {
   blockId,
   type CardProps,
+  type MentionProps,
   type Pills,
+  type RankedProps,
   type RecordKind,
   type TrackProps,
 } from "@/content/blocks";
@@ -32,6 +34,12 @@ function Media() {
 function Track() {
   return null;
 }
+function Ranked() {
+  return null;
+}
+function Mention() {
+  return null;
+}
 
 /**
  * Every card and track in an issue, in the order the issue has them, read
@@ -45,7 +53,7 @@ export async function issueRecords(slug: string): Promise<IssueRecord[]> {
   const { default: Issue } = await loadIssue(slug);
   // `wrapper: undefined` overrides the default one from mdx-components.tsx,
   // so MDX hands back the blocks instead of wrapping them in the letter.
-  const components = { Album, Media, Track, wrapper: undefined } as unknown as MDXComponents;
+  const components = { Album, Media, Track, Ranked, Mention, wrapper: undefined } as unknown as MDXComponents;
   const tree = (Issue as (props: { components: MDXComponents }) => ReactNode)({ components });
 
   const records = new Map<string, IssueRecord>();
@@ -57,6 +65,10 @@ export async function issueRecords(slug: string): Promise<IssueRecord[]> {
         add({ ...card, kind: card.kind ?? "album" });
       } else if (child.type === Track) {
         add({ ...(child.props as TrackProps), kind: "track" });
+      } else if (child.type === Ranked || child.type === Mention) {
+        // A listed record is an album; its rank and song stay in the letter.
+        const { artist, title, cover, pills } = child.props as RankedProps | MentionProps;
+        add({ artist, title, cover, pills, kind: "album" });
       }
       walk(child.props.children);
     });

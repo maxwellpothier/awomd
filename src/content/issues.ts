@@ -30,10 +30,37 @@ export interface IssueMeta {
    * Paths under /public.
    */
   covers?: string[];
+  /**
+   * This issue's own banner, in place of the usual one. Built with
+   * `npm run banner -- --logo <png> --out <path>`; `height` is in the
+   * letter's 600px-wide column.
+   */
+  banner?: IssueBanner;
+}
+
+export interface IssueBanner {
+  /** Path under /public. */
+  src: string;
+  height: number;
 }
 
 /** Newest first. */
 export const issues: IssueMeta[] = [
+  {
+    slug: "2026-12-13",
+    number: "012",
+    title: "My Top 22 (23) Albums of 2026",
+    date: "2026-12-13",
+    preview:
+      "I thought I'd have like 5 to shout out, but once I started thinking about it I just kept going. My favorite albums of 2026, and the song I played most from each.",
+    featuring: "mary in the junkyard, Role Model Hermit",
+    covers: [
+      "/covers/mary-in-the-junkyard-role-model-hermit.jpg",
+      "/covers/fcukers-o.jpg",
+      "/covers/kurt-vile-philadelphias-been-good-to-me.jpg",
+    ],
+    banner: { src: "/brand/banner-pill.png", height: 232 },
+  },
   {
     slug: "2026-12-06",
     number: "011",

@@ -60,6 +60,7 @@ export async function renderIssueEmail({
       shareUrl={`${origin}/issues/${meta.slug}/share`}
       subscribeUrl={`${origin}/?ref=forward`}
       note={welcome ? <WelcomeNote /> : undefined}
+      banner={meta.banner}
     >
       <Issue components={components} />
     </IssueEmail>
