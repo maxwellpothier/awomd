@@ -39,6 +39,7 @@ export function StoryTile({
   title,
   byline,
   priority,
+  height = 1920,
 }: {
   /** The story image route. */
   src: string;
@@ -48,6 +49,8 @@ export function StoryTile({
   title: string;
   byline: string;
   priority?: boolean;
+  /** The image's height at 1080 wide: 1920 for a story, 1350 for a feed slide. */
+  height?: number;
 }) {
   const sharesFiles = useSyncExternalStore(subscribe, canShareFiles, () => false);
   const image = useRef<Promise<Blob> | null>(null);
@@ -100,9 +103,9 @@ export function StoryTile({
     <figure className="flex flex-col">
       <Image
         src={src}
-        alt={`Story image: ${title}, ${byline}`}
+        alt={`${height === 1920 ? "Story image" : "Slide"}: ${title}, ${byline}`}
         width={1080}
-        height={1920}
+        height={height}
         sizes="(min-width: 1024px) 230px, (min-width: 640px) 30vw, 45vw"
         priority={priority}
         className="h-auto w-full rounded-[6px] shadow-[0_1px_3px_rgba(15,19,30,0.10),0_8px_28px_-12px_rgba(15,19,30,0.25)]"

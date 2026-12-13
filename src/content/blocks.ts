@@ -129,6 +129,14 @@ export interface RankedProps extends MostPlayedProps {
    * the image's alt text.
    */
   numeral?: string;
+  /**
+   * How share images and the share page name the record when its real
+   * title or artist can't be drawn there: their fonts lack the characters,
+   * like the Four Tet alias's strings of symbols. The letter keeps the real
+   * ones.
+   */
+  shareTitle?: string;
+  shareArtist?: string;
   children?: ReactNode;
 }
 

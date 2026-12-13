@@ -21,6 +21,12 @@ export interface IssueRecord {
   year?: number;
   cover?: string;
   pills?: Pills;
+  /** On a ranked list: its place, as the letter gives it. */
+  rank?: number | string;
+  /** On a ranked list: drawn large, as the top of the list and its standouts are. */
+  large?: boolean;
+  /** On a ranked list: the drawn numeral, a path under /public. */
+  numeral?: string;
 }
 
 // Stand-ins for the card blocks. They are never rendered, only found in the
@@ -65,9 +71,24 @@ export async function issueRecords(slug: string): Promise<IssueRecord[]> {
         add({ ...card, kind: card.kind ?? "album" });
       } else if (child.type === Track) {
         add({ ...(child.props as TrackProps), kind: "track" });
-      } else if (child.type === Ranked || child.type === Mention) {
-        // A listed record is an album; its rank and song stay in the letter.
-        const { artist, title, cover, pills } = child.props as RankedProps | MentionProps;
+      } else if (child.type === Ranked) {
+        // A listed record is an album; its song stays in the letter.
+        const { artist, title, cover, pills, rank, large, numeral, shareTitle, shareArtist } =
+          child.props as RankedProps;
+        add({
+          artist,
+          title,
+          shareArtist,
+          shareTitle,
+          cover,
+          pills,
+          kind: "album",
+          rank,
+          large: large ?? (typeof rank === "number" && rank <= 10),
+          numeral,
+        });
+      } else if (child.type === Mention) {
+        const { artist, title, cover, pills } = child.props as MentionProps;
         add({ artist, title, cover, pills, kind: "album" });
       }
       walk(child.props.children);
@@ -76,15 +97,30 @@ export async function issueRecords(slug: string): Promise<IssueRecord[]> {
   const add = ({
     artist,
     title,
-    year,
-    kind,
-    cover,
-    pills,
-  }: Omit<IssueRecord, "id"> & { year?: number }) => {
-    const id = blockId(artist, title);
-    if (!records.has(id)) records.set(id, { id, kind, artist, title, year, cover, pills });
+    shareArtist,
+    shareTitle,
+    ...rest
+  }: Omit<IssueRecord, "id"> & { shareArtist?: string; shareTitle?: string }) => {
+    // The listen links' id, unless the real names have no letters to make
+    // one from (the Four Tet alias); then the names the images show.
+    const id = blockId(artist, title) || blockId(shareArtist, shareTitle);
+    if (!id || records.has(id)) return;
+    records.set(id, { id, artist: shareArtist ?? artist, title: shareTitle ?? title, ...rest });
   };
 
   walk(tree);
   return [...records.values()];
+}
+
+/**
+ * The entries that get a feed slide of their own: the large ones on a ranked
+ * list, best first (the letter counts down; a carousel counts up), then the
+ * unranked standouts.
+ */
+export function slideRecords(records: IssueRecord[]): IssueRecord[] {
+  const large = records.filter((r) => r.large && r.cover);
+  const ranked = large
+    .filter((r): r is IssueRecord & { rank: number } => typeof r.rank === "number")
+    .sort((a, b) => a.rank - b.rank);
+  return [...ranked, ...large.filter((r) => typeof r.rank !== "number")];
 }

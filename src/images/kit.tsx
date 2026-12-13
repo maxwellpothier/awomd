@@ -56,7 +56,8 @@ const folders = {
  * than failing the image.
  */
 export async function publicImage(src: string | undefined): Promise<string | undefined> {
-  const [, folder, file] = src?.match(/^\/(covers|brand)\/([^/]+)$/) ?? [];
+  // One level of subfolder, for /brand/numerals/.
+  const [, folder, file] = src?.match(/^\/(covers|brand)\/((?:numerals\/)?[^/]+)$/) ?? [];
   const type = file ? mime[extname(file).toLowerCase()] : undefined;
   if (!type) return undefined;
   try {

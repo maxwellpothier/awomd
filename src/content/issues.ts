@@ -36,6 +36,19 @@ export interface IssueMeta {
    * letter's 600px-wide column.
    */
   banner?: IssueBanner;
+  /**
+   * A ranked issue's feed slides (`/issues/<slug>/slides/…`): the whole list
+   * on one sheet, then a slide for each large entry. Its presence turns them
+   * on; the words are for the list slide.
+   */
+  slides?: IssueSlides;
+}
+
+export interface IssueSlides {
+  /** Under the list slide's title. */
+  line: string;
+  /** Small, at the foot of the list, for the large entries without a rank. */
+  offList?: string;
 }
 
 export interface IssueBanner {
@@ -54,6 +67,10 @@ export const issues: IssueMeta[] = [
     preview:
       "I thought I'd have like 5 to shout out, but once I started thinking about it I just kept going. My favorite albums of 2026, and the song I played most from each.",
     featuring: "mary in the junkyard, Role Model Hermit",
+    slides: {
+      line: "My favorite albums of the year, and the song I played most from each.",
+      offList: "Maybe the best album of the year, I just didn’t play it enough.",
+    },
     covers: [
       "/covers/mary-in-the-junkyard-role-model-hermit.jpg",
       "/covers/fcukers-o.jpg",
