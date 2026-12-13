@@ -59,7 +59,6 @@ export const issues: IssueMeta[] = [
       "/covers/fcukers-o.jpg",
       "/covers/kurt-vile-philadelphias-been-good-to-me.jpg",
     ],
-    banner: { src: "/brand/banner-pill.png", height: 232 },
   },
   {
     slug: "2026-12-06",

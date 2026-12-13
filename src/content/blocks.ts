@@ -90,10 +90,20 @@ export interface MostPlayedProps {
   /** A short aside after the title, e.g. "or Shopping… arg". */
   songNote?: string;
   /**
+   * Links the first occurrence of `text` inside `songNote`, e.g. the runner-up
+   * song it names. Stamped like `songHref`.
+   */
+  songNoteLink?: { text: string; href: string };
+  /**
    * The most played song of the whole year, not just of this record.
    * Changes the line's label; give it to one entry per list.
    */
   topOfYear?: boolean;
+  /**
+   * This record's artist was the most played artist of the whole year. Adds
+   * a line of its own under the record; give it to one entry per list.
+   */
+  topArtistOfYear?: boolean;
 }
 
 /**
@@ -103,9 +113,9 @@ export interface MostPlayedProps {
 export interface RankedProps extends MostPlayedProps {
   /**
    * The place on the list. A string draws as given, for an entry that sits
-   * outside the count, like "(23)".
+   * outside the count, like "(23)". Leave it out to draw no number at all.
    */
-  rank: number | string;
+  rank?: number | string;
   artist: string;
   title: string;
   cover?: string;

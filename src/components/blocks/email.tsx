@@ -344,6 +344,24 @@ export function createEmailComponents(at: {
     );
   }
 
+  /** The strip that marks a year-wide most played song or artist. */
+  const yearStrip = {
+    display: "inline-block",
+    margin: "6px 0 0",
+    padding: "5px 10px",
+    backgroundColor: color.creamDeep,
+    borderLeft: `3px solid ${color.orange}`,
+  } as const;
+
+  /** The line under a listed record whose artist was the year's most played. */
+  function TopArtistOfYear() {
+    return (
+      <Text style={{ ...label, ...yearStrip, lineHeight: "20px", color: color.orangeDeep }}>
+        My most played artist of the year
+      </Text>
+    );
+  }
+
   /**
    * "Most played" and the song, linked: the line under a listed record. Sits
    * inside the record's text column, below its pills.
@@ -353,6 +371,7 @@ export function createEmailComponents(at: {
     song,
     songHref,
     songNote,
+    songNoteLink,
     topOfYear,
   }: MostPlayedProps & { artist: string }) {
     if (!song) return null;
@@ -370,15 +389,7 @@ export function createEmailComponents(at: {
           lineHeight: "20px",
           // The year's song gets a strip of its own, so it reads as the
           // headline of the list rather than one more line.
-          ...(topOfYear
-            ? {
-                display: "inline-block",
-                margin: "6px 0 0",
-                padding: "5px 10px",
-                backgroundColor: color.creamDeep,
-                borderLeft: `3px solid ${color.orange}`,
-              }
-            : {}),
+          ...(topOfYear ? yearStrip : {}),
         }}
       >
         <span style={{ color: topOfYear ? color.orangeDeep : color.inkMuted }}>
@@ -395,9 +406,39 @@ export function createEmailComponents(at: {
           <span style={songStyle}>{song}</span>
         )}
         {songNote ? (
-          <span style={{ fontStyle: "italic" }}> ({songNote})</span>
+          <span style={{ fontStyle: "italic" }}>
+            {" ("}
+            <SongNote artist={artist} note={songNote} link={songNoteLink} />
+            {")"}
+          </span>
         ) : null}
       </Text>
+    );
+  }
+
+  /** A most-played aside, with the song it names linked when given. */
+  function SongNote({
+    artist,
+    note,
+    link,
+  }: {
+    artist: string;
+    note: string;
+    link?: MostPlayedProps["songNoteLink"];
+  }) {
+    const at = link ? note.indexOf(link.text) : -1;
+    if (!link || at < 0) return <>{note}</>;
+    return (
+      <>
+        {note.slice(0, at)}
+        <Link
+          href={stamp(link.href, blockId(artist, link.text))}
+          style={{ color: "inherit", textDecoration: "underline" }}
+        >
+          {link.text}
+        </Link>
+        {note.slice(at + link.text.length)}
+      </>
     );
   }
 
@@ -438,6 +479,7 @@ export function createEmailComponents(at: {
     href,
     pills,
     size,
+    topArtistOfYear,
     ...most
   }: Omit<MentionProps, "cover"> & { size: "large" | "small" }) {
     const large = size === "large";
@@ -481,6 +523,7 @@ export function createEmailComponents(at: {
         </Text>
         <Pills pills={pills} />
         <MostPlayed artist={artist} {...most} />
+        {topArtistOfYear ? <TopArtistOfYear /> : null}
       </>
     );
   }
@@ -522,7 +565,7 @@ export function createEmailComponents(at: {
     } as const;
     return (
       <EmailSection style={{ marginTop: big ? "40px" : "28px" }}>
-        {big && numeralSrc ? (
+        {rank === undefined ? null : big && numeralSrc ? (
           <Img
             src={absolute(numeralSrc)}
             alt={String(rank)}
@@ -542,7 +585,7 @@ export function createEmailComponents(at: {
           </Text>
         ) : null}
         <Row>
-          {big ? null : (
+          {big || rank === undefined ? null : (
             <Column style={{ width: "44px", verticalAlign: "top" }}>
               <Text style={{ ...numeral, fontSize: "26px", lineHeight: "26px" }}>
                 {rank}
