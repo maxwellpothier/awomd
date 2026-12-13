@@ -15,7 +15,13 @@
  *
  * Reads public/brand/email-logo.jpg, writes public/brand/email-banner.png.
  * Run it again only if the logo or the tear changes: `npm run banner`.
+ *
+ * An issue can carry its own banner (`banner` in src/content/issues.ts):
+ * `npm run banner -- --logo assets/x.png --out public/brand/banner-x.png`
+ * sets that logo, centred, on the same textured navy, then tears it the same
+ * way.
  */
+import { parseArgs } from "node:util";
 import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -23,8 +29,11 @@ import { color } from "../src/design/tokens.ts";
 import { coreDepth, coreTear, navyTear, paperCore, type TearPoint } from "../src/design/tear.ts";
 
 const path = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
-const source = path("public/brand/email-logo.jpg");
-const output = path("public/brand/email-banner.png");
+const { values: args } = parseArgs({
+  options: { logo: { type: "string" }, out: { type: "string" } },
+});
+const navySource = path("public/brand/email-logo.jpg");
+const output = path(args.out ?? "public/brand/email-banner.png");
 
 /** The letter is 600 CSS pixels wide; the source is drawn at 1.5x. */
 const width = 900;
@@ -36,6 +45,41 @@ const extension = 40;
 /** Room under the tear for the shadow. Keeps the height a multiple of 3. */
 const shadowRoom = 8;
 
+/** Height of a banner built around a separate logo, before the tear. */
+const logoSheetHeight = 300;
+/** That logo's width, as a share of the banner's. */
+const logoShare = 0.78;
+
+// The navy texture: a near-flat corner patch of the original banner.
+const patch = await sharp(navySource)
+  .extract({ left: 0, top: 0, width: 140, height: 90 })
+  .toBuffer();
+
+/** The sheet before the tear: the original banner, or a logo on its navy. */
+async function sheet(): Promise<Buffer> {
+  if (!args.logo) return sharp(navySource).png().toBuffer();
+  const logo = await sharp(path(args.logo))
+    .resize({ width: Math.round(width * logoShare) })
+    .png()
+    .toBuffer();
+  const { height: logoHeight = 0 } = await sharp(logo).metadata();
+  return sharp({
+    create: { width, height: logoSheetHeight, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite([
+      { input: patch, tile: true, top: 0, left: 0 },
+      {
+        input: logo,
+        left: Math.round((width * (1 - logoShare)) / 2),
+        // A little above centre: the tear eats into the bottom.
+        top: Math.round((logoSheetHeight - logoHeight) / 2) - 4,
+      },
+    ])
+    .png()
+    .toBuffer();
+}
+
+const source = await sheet();
 const { height: sourceHeight = 0 } = await sharp(source).metadata();
 const paperBottom = sourceHeight + extension;
 const height = paperBottom + shadowRoom;
@@ -55,9 +99,8 @@ const svg = (body: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${body}</svg>`,
   );
 
-// The navy, extended: a near-flat corner patch tiled under everything, then
-// the banner over it.
-const patch = await sharp(source).extract({ left: 0, top: 0, width: 140, height: 90 }).toBuffer();
+// The navy, extended: the corner patch tiled under everything, then the
+// banner over it.
 const navySheet = await sharp({
   create: { width, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
 })
@@ -102,4 +145,4 @@ await sharp({ create: { width, height, channels: 4, background: { r: 0, g: 0, b:
   .toFile(output);
 
 const kb = (statSync(output).size / 1024).toFixed(0);
-console.log(`tear-banner: wrote email-banner.png, ${width}x${height} (${width / scale}x${height / scale} in the letter), ${kb} KB`);
+console.log(`tear-banner: wrote ${output.split("/").pop()}, ${width}x${height} (${width / scale}x${height / scale} in the letter), ${kb} KB`);

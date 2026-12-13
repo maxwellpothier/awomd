@@ -50,13 +50,13 @@ npm run send -- --issue 2026-09-27 --to list
 
 `--to me` goes to `SEND_SELF_TO` and records nothing. `--to list` is every confirmed subscriber, claimed in `sends` first so a recipient cannot get the same issue twice and a stopped run resumes.
 
-`npm run banner`, `npm run divider`, and `npm run footer` bake the torn-paper PNGs into `public/brand/`.
+`npm run banner`, `npm run divider`, and `npm run footer` bake the torn-paper PNGs into `public/brand/`. `npm run banner -- --logo <png> --out <path>` builds an issue's own banner (`banner` in its registry entry). `npm run numerals` turns `assets/numerals/` into the drawn rank numbers (`public/brand/numerals/`) that a large `Ranked` takes as `numeral`.
 
 The send workflow uses Node 24. There is no `engines` field.
 
 ## Adding an issue
 
-1. Write `content/issues/<YYYY-MM-DD>.mdx`. Prose is markdown. Blocks, all rendered by `email.tsx`: `Album` (same component as `Media`), `Track`, `Section`, `PullQuote` (`text`, not children), `Aside` (`text`), `Image`, `Divider` (`tear` for the torn break). Props are in `src/content/blocks.ts`. Put covers in `public/covers/` and reference them as `/covers/...`.
+1. Write `content/issues/<YYYY-MM-DD>.mdx`. Prose is markdown. Blocks, all rendered by `email.tsx`: `Album` (same component as `Media`), `Track`, `Section`, `PullQuote` (`text`, not children), `Aside` (`text`), `Image`, `Divider` (`tear` for the torn break), and for a ranked list `Ranked` (`rank`; 1 to 10 draw large) and `Mention` (unranked), both with an optional most-played `song`. Props are in `src/content/blocks.ts`. Put covers in `public/covers/` and reference them as `/covers/...`.
 2. Prepend an entry to `issues` in `src/content/issues.ts`: `slug`, zero-padded `number`, `title`, `date`, `preview`, and optional `covers` (three public paths, picked for colour). The registry is explicit; files are not discovered by glob.
 3. Preview at `/issues/<slug>`. Raw HTML is `/issues/<slug>/email`; `?text=1` is the plain-text part; `?welcome=1` is the confirm-time welcome. `/dev/components` renders every block and 404s outside development.
 4. Self-send before merging, with the app running: `npm run send -- --issue <slug> --to me`. Point `SEND_ORIGIN` at that app. A list send refuses a render that still contains localhost URLs, so set `SITE_URL` when the render is for a real recipient.

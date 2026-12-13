@@ -11,7 +11,11 @@ import {
   Text,
 } from "@react-email/components";
 import type { ReactNode } from "react";
+import type { IssueBanner } from "@/content/issues";
 import { color, displayWeight, font } from "@/design/tokens";
+
+/** The letter's usual banner (scripts/tear-banner.mts). */
+const defaultBanner: IssueBanner = { src: "/brand/email-banner.png", height: 338 };
 
 export interface IssueLetterProps {
   title: string;
@@ -30,6 +34,8 @@ export interface IssueLetterProps {
    * latest issue a new subscriber gets on confirming (`email/welcome.ts`).
    */
   note?: ReactNode;
+  /** An issue's own banner; the usual one when absent. */
+  banner?: IssueBanner;
   children: ReactNode;
 }
 
@@ -55,9 +61,10 @@ export function IssueLetter({
   shareUrl,
   subscribeUrl,
   note,
+  banner = defaultBanner,
   children,
 }: IssueLetterProps) {
-  const logo = `${baseUrl.replace(/\/$/, "")}/brand/email-banner.png`;
+  const logo = `${baseUrl.replace(/\/$/, "")}${banner.src}`;
   const footerTear = `${baseUrl.replace(/\/$/, "")}/brand/footer-tear.png`;
 
   return (
@@ -87,7 +94,7 @@ export function IssueLetter({
           src={logo}
           alt="A Week on My Desk"
           width="600"
-          height="338"
+          height={String(banner.height)}
           style={{
             display: "block",
             width: "100%",

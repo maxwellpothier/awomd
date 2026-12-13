@@ -12,6 +12,7 @@
     "banner": "node scripts/tear-banner.mts",
     "divider": "node scripts/tear-divider.mts",
     "footer": "node scripts/tear-footer.mts",
+    "numerals": "node scripts/numerals.mts",
     "send": "node --env-file-if-exists=.env.local scripts/send.mts"
   },
   "dependencies": {

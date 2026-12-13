@@ -26,6 +26,7 @@ export async function Letter({ meta }: { meta: IssueMeta }) {
         unsubscribeUrl={unsubscribeHref}
         shareUrl={`/issues/${meta.slug}/share`}
         subscribeUrl="/"
+        banner={meta.banner}
       >
         <Issue components={components} />
       </IssueLetter>

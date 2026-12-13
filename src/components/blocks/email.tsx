@@ -19,8 +19,11 @@ import {
   type CardProps,
   type DividerProps,
   type ImageProps,
+  type MentionProps,
+  type MostPlayedProps,
   type Pills as PillList,
   type PullQuoteProps,
+  type RankedProps,
   type SectionProps,
   type TrackProps,
 } from "@/content/blocks";
@@ -55,6 +58,12 @@ const label = {
   lineHeight: "18px",
   color: color.inkMuted,
 } as const;
+
+/**
+ * A drawn rank numeral's size in the letter. Every numeral shares one canvas
+ * (scripts/numerals.mts draws them at 3x this), so one size fits them all.
+ */
+const numeralSize = { width: 98, height: 56 } as const;
 
 export function createEmailComponents(at: {
   issue: string;
@@ -335,6 +344,305 @@ export function createEmailComponents(at: {
     );
   }
 
+  /** The strip that marks a year-wide most played song or artist. */
+  const yearStrip = {
+    display: "inline-block",
+    margin: "6px 0 0",
+    padding: "5px 10px",
+    backgroundColor: color.creamDeep,
+    borderLeft: `3px solid ${color.orange}`,
+  } as const;
+
+  /** The line under a listed record whose artist was the year's most played. */
+  function TopArtistOfYear() {
+    return (
+      <Text style={{ ...label, ...yearStrip, lineHeight: "20px", color: color.orangeDeep }}>
+        My most played artist of the year
+      </Text>
+    );
+  }
+
+  /**
+   * "Most played" and the song, linked: the line under a listed record. Sits
+   * inside the record's text column, below its pills.
+   */
+  function MostPlayed({
+    artist,
+    song,
+    songHref,
+    songNote,
+    songNoteLink,
+    topOfYear,
+  }: MostPlayedProps & { artist: string }) {
+    if (!song) return null;
+    const songStyle = {
+      fontFamily: font.display,
+      fontWeight: displayWeight,
+      fontSize: "15px",
+      color: color.ink,
+    } as const;
+    return (
+      <Text
+        style={{
+          ...label,
+          margin: "4px 0 0",
+          lineHeight: "20px",
+          // The year's song gets a strip of its own, so it reads as the
+          // headline of the list rather than one more line.
+          ...(topOfYear ? yearStrip : {}),
+        }}
+      >
+        <span style={{ color: topOfYear ? color.orangeDeep : color.inkMuted }}>
+          {topOfYear ? "My most played song of the year: " : "Most played: "}
+        </span>
+        {songHref ? (
+          <Link
+            href={stamp(songHref, blockId(artist, song))}
+            style={{ ...songStyle, textDecoration: "underline" }}
+          >
+            {song}
+          </Link>
+        ) : (
+          <span style={songStyle}>{song}</span>
+        )}
+        {songNote ? (
+          <span style={{ fontStyle: "italic" }}>
+            {" ("}
+            <SongNote artist={artist} note={songNote} link={songNoteLink} />
+            {")"}
+          </span>
+        ) : null}
+      </Text>
+    );
+  }
+
+  /** A most-played aside, with the song it names linked when given. */
+  function SongNote({
+    artist,
+    note,
+    link,
+  }: {
+    artist: string;
+    note: string;
+    link?: MostPlayedProps["songNoteLink"];
+  }) {
+    const at = link ? note.indexOf(link.text) : -1;
+    if (!link || at < 0) return <>{note}</>;
+    return (
+      <>
+        {note.slice(0, at)}
+        <Link
+          href={stamp(link.href, blockId(artist, link.text))}
+          style={{ color: "inherit", textDecoration: "underline" }}
+        >
+          {link.text}
+        </Link>
+        {note.slice(at + link.text.length)}
+      </>
+    );
+  }
+
+  /** A listed record's cover, linked to the record when it has a link. */
+  function ListCover({
+    artist,
+    title,
+    cover,
+    href,
+    size,
+  }: {
+    artist: string;
+    title: string;
+    cover: string;
+    href?: string;
+    size: number;
+  }) {
+    const img = (
+      <Img
+        src={absolute(cover)}
+        alt={`${title} by ${artist}`}
+        width={String(size)}
+        height={String(size)}
+        style={{ display: "block", borderRadius: "2px", border: 0 }}
+      />
+    );
+    return href ? (
+      <Link href={stamp(href, blockId(artist, title))}>{img}</Link>
+    ) : (
+      img
+    );
+  }
+
+  /** A listed record's name, artist, pills and most played song. */
+  function ListText({
+    artist,
+    title,
+    href,
+    pills,
+    size,
+    topArtistOfYear,
+    ...most
+  }: Omit<MentionProps, "cover"> & { size: "large" | "small" }) {
+    const large = size === "large";
+    const name = (
+      <Heading
+        as="h3"
+        style={{
+          margin: "0",
+          fontFamily: font.display,
+          fontWeight: displayWeight,
+          fontSize: large ? "24px" : "18px",
+          lineHeight: large ? "28px" : "22px",
+          color: color.ink,
+        }}
+      >
+        {href ? (
+          <Link
+            href={stamp(href, blockId(artist, title))}
+            style={{ color: color.ink, textDecoration: "none" }}
+          >
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
+      </Heading>
+    );
+    return (
+      <>
+        {name}
+        <Text
+          style={{
+            margin: "2px 0 0",
+            fontFamily: font.serif,
+            fontSize: large ? "15px" : "14px",
+            lineHeight: "20px",
+            color: color.inkMuted,
+          }}
+        >
+          {artist}
+        </Text>
+        <Pills pills={pills} />
+        <MostPlayed artist={artist} {...most} />
+        {topArtistOfYear ? <TopArtistOfYear /> : null}
+      </>
+    );
+  }
+
+  /**
+   * One record on a ranked list. The top ten put the rank above the record
+   * in a big orange numeral, so the order reads at a glance and a phone
+   * keeps its width for the cover and name; the rest keep a small rank in
+   * its own column beside a smaller cover.
+   */
+  function Ranked({
+    rank,
+    artist,
+    title,
+    cover,
+    href,
+    pills,
+    large,
+    numeral: numeralSrc,
+    children,
+    ...most
+  }: RankedProps) {
+    const big = large ?? (typeof rank === "number" && rank <= 10);
+    const text = (
+      <ListText
+        artist={artist}
+        title={title}
+        href={href}
+        pills={pills}
+        size={big ? "large" : "small"}
+        {...most}
+      />
+    );
+    const numeral = {
+      margin: "0",
+      fontFamily: font.display,
+      fontWeight: displayWeight,
+      color: big ? color.orange : color.inkMuted,
+    } as const;
+    return (
+      <EmailSection style={{ marginTop: big ? "40px" : "28px" }}>
+        {rank === undefined ? null : big && numeralSrc ? (
+          <Img
+            src={absolute(numeralSrc)}
+            alt={String(rank)}
+            width={String(numeralSize.width)}
+            height={String(numeralSize.height)}
+            style={{
+              display: "block",
+              width: `${numeralSize.width}px`,
+              height: `${numeralSize.height}px`,
+              border: 0,
+              marginBottom: "12px",
+            }}
+          />
+        ) : big ? (
+          <Text style={{ ...numeral, fontSize: "56px", lineHeight: "56px", marginBottom: "10px" }}>
+            {rank}
+          </Text>
+        ) : null}
+        <Row>
+          {big || rank === undefined ? null : (
+            <Column style={{ width: "44px", verticalAlign: "top" }}>
+              <Text style={{ ...numeral, fontSize: "26px", lineHeight: "26px" }}>
+                {rank}
+              </Text>
+            </Column>
+          )}
+          {cover ? (
+            <Column style={{ width: big ? "128px" : "86px", verticalAlign: "top" }}>
+              <ListCover
+                artist={artist}
+                title={title}
+                cover={cover}
+                href={href}
+                size={big ? 112 : 72}
+              />
+            </Column>
+          ) : null}
+          <Column style={{ verticalAlign: "top" }}>{text}</Column>
+        </Row>
+        {children ? (
+          <div style={{ marginTop: big ? "16px" : "12px" }}>{children}</div>
+        ) : null}
+      </EmailSection>
+    );
+  }
+
+  /** An honorable mention: a small cover beside the record's name. */
+  function Mention({ artist, title, cover, href, pills, ...most }: MentionProps) {
+    return (
+      <EmailSection style={{ marginTop: "20px" }}>
+        <Row>
+          {cover ? (
+            <Column style={{ width: "72px", verticalAlign: "top" }}>
+              <ListCover
+                artist={artist}
+                title={title}
+                cover={cover}
+                href={href}
+                size={58}
+              />
+            </Column>
+          ) : null}
+          <Column style={{ verticalAlign: "top" }}>
+            <ListText
+              artist={artist}
+              title={title}
+              href={href}
+              pills={pills}
+              size="small"
+              {...most}
+            />
+          </Column>
+        </Row>
+      </EmailSection>
+    );
+  }
+
   function PullQuote({ text, cite }: PullQuoteProps) {
     return (
       <EmailSection
@@ -505,6 +813,8 @@ export function createEmailComponents(at: {
     Album: Card,
     Media: Card,
     Track,
+    Ranked,
+    Mention,
     PullQuote,
     Aside,
     Image,
